@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-19 15:39",
+ "generated": "2026-12-19 22:29",
  "instances": [
   "comp01",
   "comp02",
@@ -226,6 +226,7 @@
    "Full CP-SAT (hint)": 5.2,
    "Full CP-SAT (nohint)": 5.4,
    "Random LNS": 8.2,
+   "Pure MAB": 8.2,
    "LLM+MAB (β=60)": 10.8
   },
   "comp02": {
@@ -233,6 +234,7 @@
    "Full CP-SAT (hint)": 172.4,
    "Full CP-SAT (nohint)": 163.0,
    "Random LNS": 173.4,
+   "Pure MAB": 471.2,
    "LLM+MAB (β=60)": 154.2
   },
   "comp03": {
@@ -240,6 +242,7 @@
    "Full CP-SAT (hint)": 145.4,
    "Full CP-SAT (nohint)": 175.4,
    "Random LNS": 146.4,
+   "Pure MAB": 371.2,
    "LLM+MAB (β=60)": 151.0
   },
   "comp04": {
@@ -247,6 +250,7 @@
    "Full CP-SAT (hint)": 70.2,
    "Full CP-SAT (nohint)": 68.4,
    "Random LNS": 115.6,
+   "Pure MAB": 557.2,
    "LLM+MAB (β=60)": 99.8
   },
   "comp05": {
@@ -254,6 +258,7 @@
    "Full CP-SAT (hint)": 775.8,
    "Full CP-SAT (nohint)": 803.4,
    "Random LNS": 474.6,
+   "Pure MAB": 674.6,
    "LLM+MAB (β=60)": 684.4
   },
   "comp06": {
@@ -261,6 +266,7 @@
    "Full CP-SAT (hint)": 201.8,
    "Full CP-SAT (nohint)": 221.6,
    "Random LNS": 265.4,
+   "Pure MAB": 774.4,
    "LLM+MAB (β=60)": 774.4
   },
   "comp07": {
@@ -268,6 +274,7 @@
    "Full CP-SAT (hint)": 427.8,
    "Full CP-SAT (nohint)": 424.0,
    "Random LNS": 620.4,
+   "Pure MAB": 825.8,
    "LLM+MAB (β=60)": 825.8
   },
   "comp08": {
@@ -275,6 +282,7 @@
    "Full CP-SAT (hint)": 87.4,
    "Full CP-SAT (nohint)": 82.4,
    "Random LNS": 335.8,
+   "Pure MAB": 311.8,
    "LLM+MAB (β=60)": 597.4
   },
   "comp09": {
@@ -282,6 +290,7 @@
    "Full CP-SAT (hint)": 155.6,
    "Full CP-SAT (nohint)": 151.6,
    "Random LNS": 286.0,
+   "Pure MAB": 155.4,
    "LLM+MAB (β=60)": 615.8
   },
   "comp10": {
@@ -289,6 +298,7 @@
    "Full CP-SAT (hint)": 196.8,
    "Full CP-SAT (nohint)": 201.8,
    "Random LNS": 301.4,
+   "Pure MAB": 138.4,
    "LLM+MAB (β=60)": 686.8
   },
   "comp12": {
@@ -296,6 +306,7 @@
    "Full CP-SAT (hint)": 628.6,
    "Full CP-SAT (nohint)": 821.6,
    "Random LNS": 520.8,
+   "Pure MAB": 496.8,
    "LLM+MAB (β=60)": 829.0
   },
   "comp13": {
@@ -303,6 +314,7 @@
    "Full CP-SAT (hint)": 108.2,
    "Full CP-SAT (nohint)": 127.8,
    "Random LNS": 395.0,
+   "Pure MAB": 137.6,
    "LLM+MAB (β=60)": 703.4
   },
   "comp14": {
@@ -310,6 +322,7 @@
    "Full CP-SAT (hint)": 115.0,
    "Full CP-SAT (nohint)": 116.2,
    "Random LNS": 220.8,
+   "Pure MAB": 130.2,
    "LLM+MAB (β=60)": 388.6
   },
   "comp15": {
@@ -317,6 +330,7 @@
    "Full CP-SAT (hint)": 166.4,
    "Full CP-SAT (nohint)": 182.0,
    "Random LNS": 363.4,
+   "Pure MAB": 146.8,
    "LLM+MAB (β=60)": 147.6
   },
   "comp16": {
@@ -324,6 +338,7 @@
    "Full CP-SAT (hint)": 222.0,
    "Full CP-SAT (nohint)": 241.2,
    "Random LNS": 486.6,
+   "Pure MAB": 165.4,
    "LLM+MAB (β=60)": 167.6
   },
   "comp17": {
@@ -331,6 +346,7 @@
    "Full CP-SAT (hint)": 196.0,
    "Full CP-SAT (nohint)": 195.6,
    "Random LNS": 260.8,
+   "Pure MAB": 178.6,
    "LLM+MAB (β=60)": 173.2
   },
   "comp18": {
@@ -338,6 +354,7 @@
    "Full CP-SAT (hint)": 115.4,
    "Full CP-SAT (nohint)": 101.6,
    "Random LNS": 113.0,
+   "Pure MAB": 143.8,
    "LLM+MAB (β=60)": 129.0
   },
   "comp19": {
@@ -345,6 +362,7 @@
    "Full CP-SAT (hint)": 170.2,
    "Full CP-SAT (nohint)": 168.6,
    "Random LNS": 222.2,
+   "Pure MAB": 417.4,
    "LLM+MAB (β=60)": 161.6
   },
   "comp20": {
@@ -352,6 +370,7 @@
    "Full CP-SAT (hint)": 370.4,
    "Full CP-SAT (nohint)": 390.2,
    "Random LNS": 559.2,
+   "Pure MAB": 900.8,
    "LLM+MAB (β=60)": 252.2
   },
   "comp21": {
@@ -359,7 +378,187 @@
    "Full CP-SAT (hint)": 253.0,
    "Full CP-SAT (nohint)": 253.2,
    "Random LNS": 271.4,
+   "Pure MAB": 562.6,
    "LLM+MAB (β=60)": 221.4
   }
- }
+ },
+ "local_overall": {
+  "Classic ALNS": 211.65,
+  "Full CP-SAT (hint)": 229.18,
+  "Full CP-SAT (nohint)": 244.75,
+  "Random LNS": 225.21999999999997,
+  "Pure MAB": 273.28000000000003,
+  "LLM+MAB (β=60)": 189.6
+ },
+ "local_median": {
+  "Classic ALNS": 180.9,
+  "Full CP-SAT (hint)": 171.3,
+  "Full CP-SAT (nohint)": 178.7,
+  "Random LNS": 138.7,
+  "Pure MAB": 178.1,
+  "LLM+MAB (β=60)": 152.0
+ },
+ "local_instance_means": {
+  "comp01": {
+   "Classic ALNS": 7.6,
+   "Full CP-SAT (hint)": 5.2,
+   "Full CP-SAT (nohint)": 5.4,
+   "Random LNS": 6.0,
+   "Pure MAB": 7.0,
+   "LLM+MAB (β=60)": 10.4
+  },
+  "comp02": {
+   "Classic ALNS": 174.4,
+   "Full CP-SAT (hint)": 172.4,
+   "Full CP-SAT (nohint)": 163.0,
+   "Random LNS": 137.6,
+   "Pure MAB": 126.0,
+   "LLM+MAB (β=60)": 154.6
+  },
+  "comp03": {
+   "Classic ALNS": 164.8,
+   "Full CP-SAT (hint)": 145.4,
+   "Full CP-SAT (nohint)": 175.4,
+   "Random LNS": 132.4,
+   "Pure MAB": 144.8,
+   "LLM+MAB (β=60)": 149.2
+  },
+  "comp04": {
+   "Classic ALNS": 110.0,
+   "Full CP-SAT (hint)": 70.2,
+   "Full CP-SAT (nohint)": 68.4,
+   "Random LNS": 113.6,
+   "Pure MAB": 275.6,
+   "LLM+MAB (β=60)": 81.4
+  },
+  "comp05": {
+   "Classic ALNS": 508.6,
+   "Full CP-SAT (hint)": 775.8,
+   "Full CP-SAT (nohint)": 803.4,
+   "Random LNS": 456.8,
+   "Pure MAB": 718.4,
+   "LLM+MAB (β=60)": 588.2
+  },
+  "comp06": {
+   "Classic ALNS": 235.4,
+   "Full CP-SAT (hint)": 201.8,
+   "Full CP-SAT (nohint)": 221.6,
+   "Random LNS": 158.6,
+   "Pure MAB": 171.0,
+   "LLM+MAB (β=60)": 172.8
+  },
+  "comp07": {
+   "Classic ALNS": 261.8,
+   "Full CP-SAT (hint)": 427.8,
+   "Full CP-SAT (nohint)": 424.0,
+   "Random LNS": 245.8,
+   "Pure MAB": 228.8,
+   "LLM+MAB (β=60)": 205.8
+  },
+  "comp08": {
+   "Classic ALNS": 130.2,
+   "Full CP-SAT (hint)": 87.4,
+   "Full CP-SAT (nohint)": 82.4,
+   "Random LNS": 97.6,
+   "Pure MAB": 118.0,
+   "LLM+MAB (β=60)": 119.2
+  },
+  "comp09": {
+   "Classic ALNS": 187.4,
+   "Full CP-SAT (hint)": 155.6,
+   "Full CP-SAT (nohint)": 151.6,
+   "Random LNS": 175.0,
+   "Pure MAB": 185.2,
+   "LLM+MAB (β=60)": 176.6
+  },
+  "comp10": {
+   "Classic ALNS": 204.8,
+   "Full CP-SAT (hint)": 196.8,
+   "Full CP-SAT (nohint)": 201.8,
+   "Random LNS": 117.2,
+   "Pure MAB": 589.4,
+   "LLM+MAB (β=60)": 128.4
+  },
+  "comp12": {
+   "Classic ALNS": 535.0,
+   "Full CP-SAT (hint)": 628.6,
+   "Full CP-SAT (nohint)": 821.6,
+   "Random LNS": 472.0,
+   "Pure MAB": 467.6,
+   "LLM+MAB (β=60)": 548.6
+  },
+  "comp13": {
+   "Classic ALNS": 158.6,
+   "Full CP-SAT (hint)": 108.2,
+   "Full CP-SAT (nohint)": 127.8,
+   "Random LNS": 133.8,
+   "Pure MAB": 131.6,
+   "LLM+MAB (β=60)": 140.8
+  },
+  "comp14": {
+   "Classic ALNS": 133.2,
+   "Full CP-SAT (hint)": 115.0,
+   "Full CP-SAT (nohint)": 116.2,
+   "Random LNS": 112.2,
+   "Pure MAB": 116.0,
+   "LLM+MAB (β=60)": 124.0
+  },
+  "comp15": {
+   "Classic ALNS": 162.0,
+   "Full CP-SAT (hint)": 166.4,
+   "Full CP-SAT (nohint)": 182.0,
+   "Random LNS": 139.8,
+   "Pure MAB": 191.4,
+   "LLM+MAB (β=60)": 149.4
+  },
+  "comp16": {
+   "Classic ALNS": 192.0,
+   "Full CP-SAT (hint)": 222.0,
+   "Full CP-SAT (nohint)": 241.2,
+   "Random LNS": 136.0,
+   "Pure MAB": 566.2,
+   "LLM+MAB (β=60)": 141.6
+  },
+  "comp17": {
+   "Classic ALNS": 229.8,
+   "Full CP-SAT (hint)": 196.0,
+   "Full CP-SAT (nohint)": 195.6,
+   "Random LNS": 172.4,
+   "Pure MAB": 170.4,
+   "LLM+MAB (β=60)": 177.6
+  },
+  "comp18": {
+   "Classic ALNS": 111.0,
+   "Full CP-SAT (hint)": 115.4,
+   "Full CP-SAT (nohint)": 101.6,
+   "Random LNS": 111.4,
+   "Pure MAB": 111.4,
+   "LLM+MAB (β=60)": 122.6
+  },
+  "comp19": {
+   "Classic ALNS": 152.0,
+   "Full CP-SAT (hint)": 170.2,
+   "Full CP-SAT (nohint)": 168.6,
+   "Random LNS": 140.0,
+   "Pure MAB": 150.2,
+   "LLM+MAB (β=60)": 158.0
+  },
+  "comp20": {
+   "Classic ALNS": 303.6,
+   "Full CP-SAT (hint)": 370.4,
+   "Full CP-SAT (nohint)": 390.2,
+   "Random LNS": 673.0,
+   "Pure MAB": 551.6,
+   "LLM+MAB (β=60)": 214.2
+  },
+  "comp21": {
+   "Classic ALNS": 270.8,
+   "Full CP-SAT (hint)": 253.0,
+   "Full CP-SAT (nohint)": 253.2,
+   "Random LNS": 773.2,
+   "Pure MAB": 445.0,
+   "LLM+MAB (β=60)": 228.6
+  }
+ },
+ "errors": []
 }

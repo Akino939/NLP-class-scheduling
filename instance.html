@@ -1,105 +1,138 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>实例课表 · CB-CTT</title>
 <style>
-body{font:15px "Microsoft YaHei",sans-serif;max-width:1240px;margin:28px auto;padding:0 16px;background:#f5f8fa;color:#18333e}
-h1{font-size:21px}
-select{padding:7px;margin:0 14px 14px 4px}
-table{border-collapse:collapse;width:100%;background:#fff}
-td,th{border:1px solid #ccd9df;padding:10px 6px;text-align:center;font-size:12px}
+body{font:15px "Microsoft YaHei",sans-serif;max-width:1260px;margin:24px auto;padding:0 16px;background:#f5f8fa;color:#18333e}
+h1{font-size:21px;margin-bottom:4px}
+select{padding:6px;margin:0 12px 12px 4px}
+table{border-collapse:collapse;width:100%;background:#fff;margin-bottom:10px}
+td,th{border:1px solid #ccd9df;padding:6px;text-align:center;font-size:12px}
 th{background:#e0edef}
 .occupied{background:#edf6f5}
-.num{width:64px;display:inline-block;text-align:right;font-size:13px}
-.bar{display:inline-block;background:#2a7f8f;height:14px;border-radius:2px;vertical-align:middle}
-a{color:#176c83}
 .note{color:#496773;font-size:13px}
-#costMatrix td.cur{outline:2px solid #176c83;outline-offset:-2px}
-.soft span{display:inline-block;margin-right:14px;font-size:13px}
+#costMatrix td[data-m]{cursor:pointer}
+#costMatrix td:hover{background:#d9eef2}
+#costMatrix td.cur{outline:2px solid #176c83;outline-offset:-2px;background:#d9eef2;font-weight:bold}
+.soft span{display:inline-block;margin-right:16px;font-size:14px}
 .best{color:#0a7d33;font-weight:bold}
+.slot{font-size:12px;line-height:1.45;text-align:left;padding:4px 6px}
+.slot div{border-bottom:1px dashed #e3ecef;padding:1px 0}
+.slot div:last-child{border-bottom:none}
 </style></head><body>
-<p><a href="index.html">← 返回总览</a></p>
+<p><a href="index.html">← 返回总览与对比图</a></p>
 <h1 id="title"></h1>
 <p class="note" id="meta"></p>
-<h2>成本矩阵（软罚分，越低越好；行为方法，列为种子）</h2>
+<h2 style="font-size:16px">成本矩阵（软罚分，越低越好；点击格子切换到对应方法+种子的课表）</h2>
 <table id="costMatrix"></table>
-<h2>课表</h2>
+<p class="note">「本地均值」为该实例在本站展示解文件的均值；「官方均值」为官方汇总 CSV 的同实例均值。两者差异原因见<a href="index.html">首页口径说明</a>（三组 LNS 为同配置本地重跑导出解）。</p>
+<h2 style="font-size:16px">课表视图</h2>
 <label>方法<select id="method"></select></label>
 <label>种子<select id="seed"></select></label>
-<label>教室<select id="room"></select></label>
+<label>视图<select id="view"><option value="all">全部教室总览</option><option value="room">单个教室</option></select></label>
+<label id="roomLbl">教室<select id="room"></select></label>
 <p class="soft" id="soft"></p>
 <p class="note" id="status"></p>
 <div id="grid"></div>
-<p class="note"><a id="solLink" href="#">下载本格 .sol 解文件</a> · 第 1 天–第 5 天、第 1 节起为显示编号（数据集未给出实际日期钟点，未虚构）。</p>
+<p class="note"><a id="solLink" href="#">下载本格 .sol 解文件</a> · 网格按「天 × 节」显示（第 1 天起为显示编号，数据集未给出实际日期钟点）。</p>
 <script>
 const Q = new URLSearchParams(location.search);
 const INST = Q.get('i') || 'comp01';
-let D = null, curMethod = null, curSeed = 0, curRoom = null;
+let D = null, curMethod = null, curSeed = 0, curRoom = null, curView = 'all';
 const $ = id => document.getElementById(id);
 fetch('assets/instances/' + INST + '.json').then(r => r.json()).then(d => { D = d; init(); });
+
+function getCell(m, s){
+  return (D.methods[m] && D.methods[m].seeds && D.methods[m].seeds[String(s)]) || null;
+}
+function localMean(m){
+  const vals = D.seeds.map(s => getCell(m, s)).filter(Boolean).map(c => c.cost);
+  return vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : null;
+}
+
 function init(){
   document.title = INST + ' 课表 · CB-CTT';
   $('title').textContent = INST + ' 最终排课结果';
-  $('meta').textContent = `${D.days} 天 × ${D.periods} 节/天 · ${Object.keys(D.rooms).length} 间教室 · ${Object.keys(D.courses).length} 门课程 · 统一协议 300s × 5 种子`;
-  // 成本矩阵
-  let html = '<tr><th>方法</th>' + D.seeds.map(s => '<th>seed ' + s + '</th>').join('') + '</tr>';
-  const rowMeans = [];
+  $('meta').textContent = `${D.days} 天 × ${D.periods} 节/天 · ${Object.keys(D.rooms).length} 间教室 · ${Object.keys(D.courses).length} 门课程 · 300s × 5 种子`;
+  let html = '<tr><th>方法</th>' + D.seeds.map(s => '<th>seed ' + s + '</th>').join('') + '<th>本地均值</th><th>官方均值</th></tr>';
+  const valid = [];
   for (const m of D.methodList){
     const cells = D.seeds.map(s => {
-      const c = D.methods[m.id] && D.methods[m.id].seeds[s];
+      const c = getCell(m.id, s);
       return c ? `<td data-m="${m.id}" data-s="${s}">${c.cost}${c.verified? '':' ⚠'}</td>` : '<td>—</td>';
     }).join('');
-    const vals = D.seeds.map(s => D.methods[m.id] && D.methods[m.id].seeds[s] ? D.methods[m.id].seeds[s].cost : null).filter(v => v != null);
-    const mean = vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : null;
-    rowMeans.push({id:m.id, label:m.label, mean});
-    html += `<tr><td>${m.label}</td>${cells}</tr>`;
+    const lm = localMean(m.id);
+    const om = D.official_means && D.official_means[m.label] != null ? Number(D.official_means[m.label]).toFixed(1) : '—';
+    html += `<tr><td>${m.label}</td>${cells}<td>${lm!=null?lm.toFixed(1):'—'}</td><td>${om}</td></tr>`;
+    if (lm != null) valid.push({id:m.id, mean:lm});
   }
   $('costMatrix').innerHTML = html;
-  // 方法下拉
-  $('method').innerHTML = D.methodList.map(m => `<option value="${m.id}">${m.label}</option>`).join('');
-  $('seed').innerHTML = D.seeds.map(s => `<option>${s}</option>`).join('');
-  curMethod = D.methodList[0].id;
-  // 默认选该实例均值最优的方法
-  const valid = rowMeans.filter(r => r.mean != null).sort((a,b)=>a.mean-b.mean);
-  if (valid.length) curMethod = valid[0].id;
+  $('method').innerHTML = D.methodList.filter(m => D.methods[m.id]).map(m => `<option value="${m.id}">${m.label}</option>`).join('');
+  $('seed').innerHTML = D.seeds.map(s => `<option value="${s}">seed ${s}</option>`).join('');
+  valid.sort((a,b)=>a.mean-b.mean);
+  curMethod = valid.length ? valid[0].id : D.methodList[0].id;
+  const cand = D.seeds.filter(s => getCell(curMethod, s)).sort((a,b) => getCell(curMethod,a).cost - getCell(curMethod,b).cost);
+  curSeed = cand.length ? cand[0] : 0;
   $('method').value = curMethod;
+  $('seed').value = curSeed;
+
   $('method').onchange = () => { curMethod = $('method').value; render(); };
   $('seed').onchange = () => { curSeed = +$('seed').value; render(); };
+  $('view').onchange = () => { curView = $('view').value; $('roomLbl').style.display = curView==='room'?'':'none'; draw(); };
   $('room').onchange = () => { curRoom = $('room').value; draw(); };
+  $('roomLbl').style.display = 'none';
   document.querySelectorAll('#costMatrix td[data-m]').forEach(td => td.onclick = () => {
     curMethod = td.dataset.m; curSeed = +td.dataset.s;
     $('method').value = curMethod; $('seed').value = curSeed;
     render();
-    window.scrollTo(0, document.getElementById('grid').offsetTop - 80);
+    window.scrollTo(0, $('grid').offsetTop - 60);
   });
   render();
 }
+
 function render(){
-  const cell = D.methods[curMethod].seeds[curSeed];
+  const cell = getCell(curMethod, curSeed);
+  document.querySelectorAll('#costMatrix td[data-m]').forEach(td => {
+    td.classList.toggle('cur', td.dataset.m === curMethod && +td.dataset.s === curSeed);
+  });
+  if (!cell){
+    $('soft').innerHTML = '该组合暂缺课表数据'; $('status').textContent = ''; $('grid').innerHTML = '';
+    return;
+  }
   const rooms = Object.keys(D.rooms);
   if (!curRoom || !rooms.includes(curRoom)) curRoom = rooms[0];
-  $('room').innerHTML = rooms.map(r => `<option ${r===curRoom?'selected':''}>${r}</option>`).join('');
+  $('room').innerHTML = rooms.map(r => `<option value="${r}" ${r===curRoom?'selected':''}>${r}（容量 ${D.rooms[r]}）</option>`).join('');
   const s = cell.soft || {};
-  $('soft').innerHTML = '<b>软罚分 ' + cell.cost + '</b>（硬违反 ' + cell.hard + '）　' +
+  $('soft').innerHTML = '<b>软罚分 ' + cell.cost + '</b>（硬约束违反 ' + cell.hard + '）　' +
     ['容量', '工作天数', '孤立讲次', '教室稳定性'].map((k,i) =>
       `<span>${k} ${[s.capacity,s.min_working_days,s.isolated_lectures,s.room_stability][i] ?? '-'}</span>`).join('');
-  $('status').textContent = '验证：' + (cell.verified ? '✓ ' + cell.verify_note : '未验证 / ' + cell.verify_note);
+  $('status').textContent = '验证：' + (cell.verified ? '✓ ' + cell.verify_note : '未验证 / ' + cell.verify_note) + ' · 排课讲次数 ' + cell.assignments.length;
   $('solLink').href = cell.sol;
   draw();
 }
+
 function draw(){
-  const cell = D.methods[curMethod].seeds[curSeed];
-  let html = '<table><tr><th>节次</th>';
+  const cell = getCell(curMethod, curSeed);
+  if (!cell) return;
+  let html = '<table><tr><th style="min-width:54px">节次</th>';
   for (let d = 0; d < D.days; d++) html += `<th>第 ${d+1} 天</th>`;
   html += '</tr>';
   for (let p = 0; p < D.periods; p++){
     html += `<tr><th>第 ${p+1} 节</th>`;
     for (let d = 0; d < D.days; d++){
-      const a = cell.assignments.find(x => x[1] === curRoom && x[2] === d && x[3] === p);
-      if (a){
-        const c = D.courses[a[0]] || {};
-        html += `<td class="occupied">${a[0]}<br><span class="note">${c.teacher || ''} · ${c.students ?? '?'} 人</span></td>`;
-      } else html += '<td>—</td>';
+      if (curView === 'room'){
+        const a = cell.assignments.find(x => x[1] === curRoom && x[2] === d && x[3] === p);
+        if (a){
+          const c = D.courses[a[0]] || {};
+          html += `<td class="occupied">${a[0]}<br><span class="note">${c.teacher || ''} · ${c.students ?? '?'}人</span></td>`;
+        } else html += '<td>—</td>';
+      } else {
+        const list = cell.assignments.filter(x => x[2] === d && x[3] === p);
+        if (list.length){
+          list.sort((a,b)=>a[1].localeCompare(b[1]));
+          html += '<td class="slot">' + list.map(a => `<div><b>${a[0]}</b> @ ${a[1]}</div>`).join('') + '</td>';
+        } else html += '<td>—</td>';
+      }
     }
     html += '</tr>';
   }

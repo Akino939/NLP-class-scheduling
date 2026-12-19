@@ -1,65 +1,89 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width">
-<title>CB-CTT 排课结果展示 · 统一协议</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CB-CTT 排课结果展示 · 六方法对比</title>
 <style>
-body{font:15px "Microsoft YaHei",sans-serif;max-width:1180px;margin:32px auto;padding:0 18px;background:#f5f8fa;color:#18333e}
-h1{font-size:24px}h2{font-size:18px;margin-top:34px;border-left:4px solid #176c83;padding-left:10px}
-table{border-collapse:collapse;width:100%;background:#fff;margin:14px 0}
-td,th{border:1px solid #ccd9df;padding:8px 10px;text-align:center;font-size:13px}
+body{font:15px "Microsoft YaHei",sans-serif;max-width:1220px;margin:28px auto;padding:0 18px;background:#f5f8fa;color:#18333e;line-height:1.6}
+h1{font-size:24px;margin-bottom:6px}h2{font-size:18px;margin-top:32px;border-left:4px solid #176c83;padding-left:10px}
+h3{font-size:15px;margin:18px 0 6px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0}
+td,th{border:1px solid #ccd9df;padding:7px 9px;text-align:center;font-size:13px}
 th{background:#e0edef}
+td.l,th.l{text-align:left}
 a{color:#176c83;text-decoration:none}a:hover{text-decoration:underline}
 .note{color:#496773;font-size:13px}
-.bar-row{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:13px}
-.bar-row .lbl{width:190px;text-align:right}
-.bar-row .bar{background:#2a7f8f;height:20px;border-radius:3px;min-width:2px}
-.bar-row .val{width:90px}
+.box{background:#fff;border:1px solid #ccd9df;border-left:4px solid #d99a2b;padding:10px 14px;margin:14px 0;font-size:13px}
+.bar-row{display:flex;align-items:center;gap:10px;margin:5px 0;font-size:13px}
+.bar-row .lbl{width:170px;text-align:right}
+.bar-row .bar{background:#2a7f8f;height:18px;border-radius:3px;min-width:2px}
+.bar-row .val{width:80px}
 .best{color:#0a7d33;font-weight:bold}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-.chips a{background:#fff;border:1px solid #ccd9df;border-radius:16px;padding:6px 14px;font-size:13px}
-footer{margin:40px 0 20px;color:#496773;font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.chips a{background:#fff;border:1px solid #ccd9df;border-radius:15px;padding:4px 12px;font-size:13px}
+details{background:#fff;border:1px solid #ccd9df;padding:8px 12px;margin:10px 0}
+summary{cursor:pointer;font-weight:bold;font-size:14px}
+footer{margin:36px 0 20px;color:#496773;font-size:12px}
 </style></head><body>
-<h1>基于 LLM 先验与 MAB 自适应邻域选择的课程排课 · 成果展示</h1>
-<p class="note">ITC-2007 CB-CTT · 统一协议：20 实例 × 5 种子 × 300 秒 · 所有课表均通过官方 validator（UD2）或自算分=模型目标值关口验证 · <span id="gen"></span></p>
+<h1>课程排课（CB-CTT）多方法成果展示</h1>
+<p class="note">ITC-2007 CB-CTT 基准 · 20 实例 × 5 种子 × 300 秒预算 · 六方法：Classic ALNS / Full CP-SAT (hint) / Full CP-SAT (nohint) / Random LNS / Pure MAB / LLM+MAB (β=60) · 生成时间 <span id="gen"></span></p>
+<p>点任意实例查看六种方法在每个种子下的<strong>最终排课课表</strong>（教室 × 天 × 节网格、四项软约束明细、验证状态、.sol 下载）：</p>
 <div class="chips" id="instChips"></div>
-<h2>六方法统一对比（20 实例均值，越低越好）</h2>
-<div id="bars"></div>
-<table id="meanTable"></table>
+
+<div class="box"><b>为什么要分两张对比表（口径说明，重要）</b><br>
+本站展示<strong>两套口径</strong>，二者不混算、不互相替代：<br>
+① <b>官方汇总口径</b>：直接引用团队统一对比 CSV（<code>unified300_summary.csv</code> 等），写报告、PPT 引用数字时请用这张表。<br>
+② <b>本站课表口径</b>：由本站实际存放的 <code>.sol</code> 解文件逐格用同一评分器算分汇总，和你在实例页看到的课表分数<strong>严格一致</strong>。<br>
+ALNS 与 CP-SAT 两组在两种口径下<strong>完全相同</strong>（同源解）。三组 LNS（Random LNS / Pure MAB / LLM+MAB）不同，原因：官方汇总的三组数字复用了历史运行记录（C 的数据表将 Random LNS、Pure MAB 标为 <code>local_snapshot_only_latest_master_unverified</code>，LLM+MAB 标为 <code>latest_master_formal</code>），且官方日志显示其大实例在 300 秒内仅完成约 9–13 次迭代（并发负载过高所致）；而官方日志只记录了分数摘要、未保存最终课表文件。为能展示每一格的最终课表，本站三组 LNS 的课表是用<strong>同一冻结配置</strong>在本地重跑导出的（小批次并行，全部通过官方 validator 认证；另补跑的少数超时格为单独串行运行）。重跑条件与当年官方运行不同，因此两套口径的三组 LNS 数字存在差异属预期现象，不是计算错误。另：本机同配置重跑得到的三组 LNS 横向对比（同为当前代码、相近负载）与官方汇总给出的排序不同，最终报告引用哪一个口径建议与全队确认。</div>
+
+<h2>口径一：官方汇总对比（用于报告/PPT 引用）</h2>
+<div id="offBars"></div>
+<table id="offTable"></table>
 <p class="note" id="wilcoxonNote"></p>
-<h2>逐实例均值（点击实例进入课表查看）</h2>
-<table id="instTable"></table>
-<h2>关于本页</h2>
-<p class="note">课表视图：每个实例页可选方法与种子，按「教室 × 星期 × 节次」网格展示最终排课结果，附四项软约束明细与验证状态。对比图表数据来自 <code>results/unified300/</code> 统一批次（五种子配对 Wilcoxon + Holm 校正）。</p>
-<footer>课程项目成果站点 · 数据与证据见仓库 results/ 目录</footer>
+<details><summary>展开：官方口径逐实例五种子均值</summary><div id="offInstTable"></div></details>
+
+<h2>口径二：本站课表口径（与实例页显示的分数一致）</h2>
+<div id="locBars"></div>
+<table id="locTable"></table>
+<div id="locInstTable"></div>
+
+<footer>纯静态页面 · 点击实例后所有课表数据来自本站 JSON 与 .sol 文件 · 统计显著性检验（Wilcoxon + Holm）基于官方汇总口径</footer>
 <script>
-const SUMMARY = {"generated": "2026-12-19 15:39", "instances": ["comp01", "comp02", "comp03", "comp04", "comp05", "comp06", "comp07", "comp08", "comp09", "comp10", "comp12", "comp13", "comp14", "comp15", "comp16", "comp17", "comp18", "comp19", "comp20", "comp21"], "overall": {"Classic ALNS": 211.65, "Random LNS": 307.02, "Pure MAB": 378.41, "LLM+MAB (β=60)": 388.7, "Full CP-SAT (hint)": 229.18, "Full CP-SAT (nohint)": 244.75}, "median": {"Classic ALNS": 187.4, "Random LNS": 286.0, "Pure MAB": 371.2, "LLM+MAB (β=60)": 252.2, "Full CP-SAT (hint)": 172.4, "Full CP-SAT (nohint)": 182.0}, "wilcoxon": [{"group_a": "Classic ALNS", "group_b": "Random LNS", "n_instances": "20", "a_wins": "16", "b_wins": "4", "mean_diff_a_minus_b_per_seed": "-95.37", "wilcoxon_W": "26.0", "p_raw": "0.0297832", "p_holm": "True", "significant_005": null}, {"group_a": "Classic ALNS", "group_b": "Pure MAB", "n_instances": "20", "a_wins": "12", "b_wins": "8", "mean_diff_a_minus_b_per_seed": "-166.76", "wilcoxon_W": "47.0", "p_raw": "0.354904", "p_holm": "False", "significant_005": null}, {"group_a": "Classic ALNS", "group_b": "LLM+MAB (β=60)", "n_instances": "20", "a_wins": "12", "b_wins": "8", "mean_diff_a_minus_b_per_seed": "-177.05", "wilcoxon_W": "57.0", "p_raw": "0.682663", "p_holm": "False", "significant_005": null}, {"group_a": "Classic ALNS", "group_b": "Full CP-SAT (hint)", "n_instances": "20", "a_wins": "8", "b_wins": "12", "mean_diff_a_minus_b_per_seed": "-17.53", "wilcoxon_W": "98.5", "p_raw": "1", "p_holm": "False", "significant_005": null}, {"group_a": "Classic ALNS", "group_b": "Full CP-SAT (nohint)", "n_instances": "20", "a_wins": "8", "b_wins": "12", "mean_diff_a_minus_b_per_seed": "-33.1", "wilcoxon_W": "99.0", "p_raw": "1", "p_holm": "False", "significant_005": null}, {"group_a": "Random LNS", "group_b": "Pure MAB", "n_instances": "20", "a_wins": "10", "b_wins": "9", "mean_diff_a_minus_b_per_seed": "-71.39", "wilcoxon_W": "65.0", "p_raw": "1", "p_holm": "False", "significant_005": null}, {"group_a": "Random LNS", "group_b": "LLM+MAB (β=60)", "n_instances": "20", "a_wins": "12", "b_wins": "8", "mean_diff_a_minus_b_per_seed": "-81.67999999999999", "wilcoxon_W": "72.0", "p_raw": "1", "p_holm": "False", "significant_005": null}, {"group_a": "Random LNS", "group_b": "Full CP-SAT (hint)", "n_instances": "20", "a_wins": "3", "b_wins": "17", "mean_diff_a_minus_b_per_seed": "77.84", "wilcoxon_W": "35.0", "p_raw": "0.102139", "p_holm": "False", "significant_005": null}, {"group_a": "Random LNS", "group_b": "Full CP-SAT (nohint)", "n_instances": "20", "a_wins": "3", "b_wins": "17", "mean_diff_a_minus_b_per_seed": "62.27", "wilcoxon_W": "44.0", "p_raw": "0.279297", "p_holm": "False", "significant_005": null}, {"group_a": "Pure MAB", "group_b": "LLM+MAB (β=60)", "n_instances": "20", "a_wins": "10", "b_wins": "8", "mean_diff_a_minus_b_per_seed": "-10.290000000000001", "wilcoxon_W": "81.0", "p_raw": "1", "p_holm": "False", "significant_005": null}, {"group_a": "Pure MAB", "group_b": "Full CP-SAT (hint)", "n_instances": "20", "a_wins": "7", "b_wins": "13", "mean_diff_a_minus_b_per_seed": "149.23", "wilcoxon_W": "48.0", "p_raw": "0.360451", "p_holm": "False", "significant_005": null}, {"group_a": "Pure MAB", "group_b": "Full CP-SAT (nohint)", "n_instances": "20", "a_wins": "6", "b_wins": "14", "mean_diff_a_minus_b_per_seed": "133.66", "wilcoxon_W": "54.0", "p_raw": "0.582581", "p_holm": "False", "significant_005": null}, {"group_a": "LLM+MAB (β=60)", "group_b": "Full CP-SAT (hint)", "n_instances": "20", "a_wins": "8", "b_wins": "12", "mean_diff_a_minus_b_per_seed": "159.52", "wilcoxon_W": "63.0", "p_raw": "0.911896", "p_holm": "False", "significant_005": null}, {"group_a": "LLM+MAB (β=60)", "group_b": "Full CP-SAT (nohint)", "n_instances": "20", "a_wins": "9", "b_wins": "11", "mean_diff_a_minus_b_per_seed": "143.95", "wilcoxon_W": "72.0", "p_raw": "1", "p_holm": "False", "significant_005": null}, {"group_a": "Full CP-SAT (hint)", "group_b": "Full CP-SAT (nohint)", "n_instances": "20", "a_wins": "12", "b_wins": "8", "mean_diff_a_minus_b_per_seed": "-15.569999999999999", "wilcoxon_W": "61.5", "p_raw": "0.911896", "p_holm": "False", "significant_005": null}], "instance_means": {"comp01": {"Classic ALNS": 7.6, "Full CP-SAT (hint)": 5.2, "Full CP-SAT (nohint)": 5.4, "Random LNS": 8.2, "LLM+MAB (β=60)": 10.8}, "comp02": {"Classic ALNS": 174.4, "Full CP-SAT (hint)": 172.4, "Full CP-SAT (nohint)": 163.0, "Random LNS": 173.4, "LLM+MAB (β=60)": 154.2}, "comp03": {"Classic ALNS": 164.8, "Full CP-SAT (hint)": 145.4, "Full CP-SAT (nohint)": 175.4, "Random LNS": 146.4, "LLM+MAB (β=60)": 151.0}, "comp04": {"Classic ALNS": 110.0, "Full CP-SAT (hint)": 70.2, "Full CP-SAT (nohint)": 68.4, "Random LNS": 115.6, "LLM+MAB (β=60)": 99.8}, "comp05": {"Classic ALNS": 508.6, "Full CP-SAT (hint)": 775.8, "Full CP-SAT (nohint)": 803.4, "Random LNS": 474.6, "LLM+MAB (β=60)": 684.4}, "comp06": {"Classic ALNS": 235.4, "Full CP-SAT (hint)": 201.8, "Full CP-SAT (nohint)": 221.6, "Random LNS": 265.4, "LLM+MAB (β=60)": 774.4}, "comp07": {"Classic ALNS": 261.8, "Full CP-SAT (hint)": 427.8, "Full CP-SAT (nohint)": 424.0, "Random LNS": 620.4, "LLM+MAB (β=60)": 825.8}, "comp08": {"Classic ALNS": 130.2, "Full CP-SAT (hint)": 87.4, "Full CP-SAT (nohint)": 82.4, "Random LNS": 335.8, "LLM+MAB (β=60)": 597.4}, "comp09": {"Classic ALNS": 187.4, "Full CP-SAT (hint)": 155.6, "Full CP-SAT (nohint)": 151.6, "Random LNS": 286.0, "LLM+MAB (β=60)": 615.8}, "comp10": {"Classic ALNS": 204.8, "Full CP-SAT (hint)": 196.8, "Full CP-SAT (nohint)": 201.8, "Random LNS": 301.4, "LLM+MAB (β=60)": 686.8}, "comp12": {"Classic ALNS": 535.0, "Full CP-SAT (hint)": 628.6, "Full CP-SAT (nohint)": 821.6, "Random LNS": 520.8, "LLM+MAB (β=60)": 829.0}, "comp13": {"Classic ALNS": 158.6, "Full CP-SAT (hint)": 108.2, "Full CP-SAT (nohint)": 127.8, "Random LNS": 395.0, "LLM+MAB (β=60)": 703.4}, "comp14": {"Classic ALNS": 133.2, "Full CP-SAT (hint)": 115.0, "Full CP-SAT (nohint)": 116.2, "Random LNS": 220.8, "LLM+MAB (β=60)": 388.6}, "comp15": {"Classic ALNS": 162.0, "Full CP-SAT (hint)": 166.4, "Full CP-SAT (nohint)": 182.0, "Random LNS": 363.4, "LLM+MAB (β=60)": 147.6}, "comp16": {"Classic ALNS": 192.0, "Full CP-SAT (hint)": 222.0, "Full CP-SAT (nohint)": 241.2, "Random LNS": 486.6, "LLM+MAB (β=60)": 167.6}, "comp17": {"Classic ALNS": 229.8, "Full CP-SAT (hint)": 196.0, "Full CP-SAT (nohint)": 195.6, "Random LNS": 260.8, "LLM+MAB (β=60)": 173.2}, "comp18": {"Classic ALNS": 111.0, "Full CP-SAT (hint)": 115.4, "Full CP-SAT (nohint)": 101.6, "Random LNS": 113.0, "LLM+MAB (β=60)": 129.0}, "comp19": {"Classic ALNS": 152.0, "Full CP-SAT (hint)": 170.2, "Full CP-SAT (nohint)": 168.6, "Random LNS": 222.2, "LLM+MAB (β=60)": 161.6}, "comp20": {"Classic ALNS": 303.6, "Full CP-SAT (hint)": 370.4, "Full CP-SAT (nohint)": 390.2, "Random LNS": 559.2, "LLM+MAB (β=60)": 252.2}, "comp21": {"Classic ALNS": 270.8, "Full CP-SAT (hint)": 253.0, "Full CP-SAT (nohint)": 253.2, "Random LNS": 271.4, "LLM+MAB (β=60)": 221.4}}};
-const METHODS = [["classic_alns", "Classic ALNS", "经典 ALNS 复现（Kiefer et al. 2017）"], ["cpsat_hint", "Full CP-SAT (hint)", "完整 CP-SAT 模型 + 构造启发式初始解"], ["cpsat_nohint", "Full CP-SAT (nohint)", "完整 CP-SAT 模型冷启动"], ["random_lns", "Random LNS", "随机邻域选择 + CP-SAT 修复"], ["pure_mab", "Pure MAB (UCB1)", "UCB1 在线选臂 + CP-SAT 修复"], ["llm_mab", "LLM+MAB (β=60)", "LLM 先验强注入 UCB1 + CP-SAT 修复"]];
-(function(){
-document.getElementById('gen').textContent = '生成时间 ' + SUMMARY.generated;
-const chips = SUMMARY.instances.map(i => `<a href="instance.html?i=${i}">${i}</a>`).join('');
-document.getElementById('instChips').innerHTML = chips;
-const means = METHODS.map(m => ({id:m[0], label:m[1], mean:SUMMARY.overall[m[1]]})).filter(m => m.mean != null);
-means.sort((a,b) => a.mean - b.mean);
-const max = Math.max(...means.map(m => m.mean));
-document.getElementById('bars').innerHTML = means.map((m,i) =>
-  `<div class="bar-row"><span class="lbl ${i==0?'best':''}">${i+1}. ${m.label}</span>` +
-  `<span class="bar" style="width:${(m.mean/max*72).toFixed(1)}%"></span>` +
-  `<span class="val">${m.mean.toFixed(2)}</span></div>`).join('');
-document.getElementById('meanTable').innerHTML =
-  '<tr><th>方法</th><th>20 实例均值</th><th>实例均值中位</th></tr>' +
-  means.map(m => `<tr><td>${m.label}</td><td>${m.mean.toFixed(2)}</td><td>${(SUMMARY.median[m.label]??'-')}</td></tr>`).join('');
-const sig = (SUMMARY.wilcoxon||[]).filter(w => w.significant_005 === 'True');
-document.getElementById('wilcoxonNote').textContent = sig.length
-  ? 'Holm 校正后显著对比：' + sig.map(w => `${w.group_a} vs ${w.group_b}（p=${Number(w.p_holm).toPrecision(2)}）`).join('；')
-  : '六方法两两对比经 Holm 校正后无 5% 水平显著差异（详见 unified300_wilcoxon.csv）。';
-const rows = SUMMARY.instances.map(inst => {
-  const cells = METHODS.map(m => {
-    const v = SUMMARY.instance_means[inst] && SUMMARY.instance_means[inst][m[1]];
-    return v == null ? '<td>—</td>' : `<td>${v.toFixed(1)}</td>`;
+const SUMMARY = {"generated": "2026-12-19 22:29", "instances": ["comp01", "comp02", "comp03", "comp04", "comp05", "comp06", "comp07", "comp08", "comp09", "comp10", "comp12", "comp13", "comp14", "comp15", "comp16", "comp17", "comp18", "comp19", "comp20", "comp21"], "overall": {"Classic ALNS": 211.65, "Random LNS": 307.02, "Pure MAB": 378.41, "LLM+MAB (β=60)": 388.7, "Full CP-SAT (hint)": 229.18, "Full CP-SAT (nohint)": 244.75}, "median": {"Classic ALNS": 187.4, "Random LNS": 286.0, "Pure MAB": 371.2, "LLM+MAB (β=60)": 252.2, "Full CP-SAT (hint)": 172.4, "Full CP-SAT (nohint)": 182.0}, "wilcoxon": [{"group_a": "Classic ALNS", "group_b": "Random LNS", "n_instances": "20", "a_wins": "16", "b_wins": "4", "mean_diff_a_minus_b_per_seed": "-95.37", "wilcoxon_W": "26.0", "p_raw": "0.0297832", "p_holm": "True", "significant_005": null}, {"group_a": "Classic ALNS", "group_b": "Pure MAB", "n_instances": "20", "a_wins": "12", "b_wins": "8", "mean_diff_a_minus_b_per_seed": "-166.76", "wilcoxon_W": "47.0", "p_raw": "0.354904", "p_holm": "False", "significant_005": null}, {"group_a": "Classic ALNS", "group_b": "LLM+MAB (β=60)", "n_instances": "20", "a_wins": "12", "b_wins": "8", "mean_diff_a_minus_b_per_seed": "-177.05", "wilcoxon_W": "57.0", "p_raw": "0.682663", "p_holm": "False", "significant_005": null}, {"group_a": "Classic ALNS", "group_b": "Full CP-SAT (hint)", "n_instances": "20", "a_wins": "8", "b_wins": "12", "mean_diff_a_minus_b_per_seed": "-17.53", "wilcoxon_W": "98.5", "p_raw": "1", "p_holm": "False", "significant_005": null}, {"group_a": "Classic ALNS", "group_b": "Full CP-SAT (nohint)", "n_instances": "20", "a_wins": "8", "b_wins": "12", "mean_diff_a_minus_b_per_seed": "-33.1", "wilcoxon_W": "99.0", "p_raw": "1", "p_holm": "False", "significant_005": null}, {"group_a": "Random LNS", "group_b": "Pure MAB", "n_instances": "20", "a_wins": "10", "b_wins": "9", "mean_diff_a_minus_b_per_seed": "-71.39", "wilcoxon_W": "65.0", "p_raw": "1", "p_holm": "False", "significant_005": null}, {"group_a": "Random LNS", "group_b": "LLM+MAB (β=60)", "n_instances": "20", "a_wins": "12", "b_wins": "8", "mean_diff_a_minus_b_per_seed": "-81.67999999999999", "wilcoxon_W": "72.0", "p_raw": "1", "p_holm": "False", "significant_005": null}, {"group_a": "Random LNS", "group_b": "Full CP-SAT (hint)", "n_instances": "20", "a_wins": "3", "b_wins": "17", "mean_diff_a_minus_b_per_seed": "77.84", "wilcoxon_W": "35.0", "p_raw": "0.102139", "p_holm": "False", "significant_005": null}, {"group_a": "Random LNS", "group_b": "Full CP-SAT (nohint)", "n_instances": "20", "a_wins": "3", "b_wins": "17", "mean_diff_a_minus_b_per_seed": "62.27", "wilcoxon_W": "44.0", "p_raw": "0.279297", "p_holm": "False", "significant_005": null}, {"group_a": "Pure MAB", "group_b": "LLM+MAB (β=60)", "n_instances": "20", "a_wins": "10", "b_wins": "8", "mean_diff_a_minus_b_per_seed": "-10.290000000000001", "wilcoxon_W": "81.0", "p_raw": "1", "p_holm": "False", "significant_005": null}, {"group_a": "Pure MAB", "group_b": "Full CP-SAT (hint)", "n_instances": "20", "a_wins": "7", "b_wins": "13", "mean_diff_a_minus_b_per_seed": "149.23", "wilcoxon_W": "48.0", "p_raw": "0.360451", "p_holm": "False", "significant_005": null}, {"group_a": "Pure MAB", "group_b": "Full CP-SAT (nohint)", "n_instances": "20", "a_wins": "6", "b_wins": "14", "mean_diff_a_minus_b_per_seed": "133.66", "wilcoxon_W": "54.0", "p_raw": "0.582581", "p_holm": "False", "significant_005": null}, {"group_a": "LLM+MAB (β=60)", "group_b": "Full CP-SAT (hint)", "n_instances": "20", "a_wins": "8", "b_wins": "12", "mean_diff_a_minus_b_per_seed": "159.52", "wilcoxon_W": "63.0", "p_raw": "0.911896", "p_holm": "False", "significant_005": null}, {"group_a": "LLM+MAB (β=60)", "group_b": "Full CP-SAT (nohint)", "n_instances": "20", "a_wins": "9", "b_wins": "11", "mean_diff_a_minus_b_per_seed": "143.95", "wilcoxon_W": "72.0", "p_raw": "1", "p_holm": "False", "significant_005": null}, {"group_a": "Full CP-SAT (hint)", "group_b": "Full CP-SAT (nohint)", "n_instances": "20", "a_wins": "12", "b_wins": "8", "mean_diff_a_minus_b_per_seed": "-15.569999999999999", "wilcoxon_W": "61.5", "p_raw": "0.911896", "p_holm": "False", "significant_005": null}], "instance_means": {"comp01": {"Classic ALNS": 7.6, "Full CP-SAT (hint)": 5.2, "Full CP-SAT (nohint)": 5.4, "Random LNS": 8.2, "Pure MAB": 8.2, "LLM+MAB (β=60)": 10.8}, "comp02": {"Classic ALNS": 174.4, "Full CP-SAT (hint)": 172.4, "Full CP-SAT (nohint)": 163.0, "Random LNS": 173.4, "Pure MAB": 471.2, "LLM+MAB (β=60)": 154.2}, "comp03": {"Classic ALNS": 164.8, "Full CP-SAT (hint)": 145.4, "Full CP-SAT (nohint)": 175.4, "Random LNS": 146.4, "Pure MAB": 371.2, "LLM+MAB (β=60)": 151.0}, "comp04": {"Classic ALNS": 110.0, "Full CP-SAT (hint)": 70.2, "Full CP-SAT (nohint)": 68.4, "Random LNS": 115.6, "Pure MAB": 557.2, "LLM+MAB (β=60)": 99.8}, "comp05": {"Classic ALNS": 508.6, "Full CP-SAT (hint)": 775.8, "Full CP-SAT (nohint)": 803.4, "Random LNS": 474.6, "Pure MAB": 674.6, "LLM+MAB (β=60)": 684.4}, "comp06": {"Classic ALNS": 235.4, "Full CP-SAT (hint)": 201.8, "Full CP-SAT (nohint)": 221.6, "Random LNS": 265.4, "Pure MAB": 774.4, "LLM+MAB (β=60)": 774.4}, "comp07": {"Classic ALNS": 261.8, "Full CP-SAT (hint)": 427.8, "Full CP-SAT (nohint)": 424.0, "Random LNS": 620.4, "Pure MAB": 825.8, "LLM+MAB (β=60)": 825.8}, "comp08": {"Classic ALNS": 130.2, "Full CP-SAT (hint)": 87.4, "Full CP-SAT (nohint)": 82.4, "Random LNS": 335.8, "Pure MAB": 311.8, "LLM+MAB (β=60)": 597.4}, "comp09": {"Classic ALNS": 187.4, "Full CP-SAT (hint)": 155.6, "Full CP-SAT (nohint)": 151.6, "Random LNS": 286.0, "Pure MAB": 155.4, "LLM+MAB (β=60)": 615.8}, "comp10": {"Classic ALNS": 204.8, "Full CP-SAT (hint)": 196.8, "Full CP-SAT (nohint)": 201.8, "Random LNS": 301.4, "Pure MAB": 138.4, "LLM+MAB (β=60)": 686.8}, "comp12": {"Classic ALNS": 535.0, "Full CP-SAT (hint)": 628.6, "Full CP-SAT (nohint)": 821.6, "Random LNS": 520.8, "Pure MAB": 496.8, "LLM+MAB (β=60)": 829.0}, "comp13": {"Classic ALNS": 158.6, "Full CP-SAT (hint)": 108.2, "Full CP-SAT (nohint)": 127.8, "Random LNS": 395.0, "Pure MAB": 137.6, "LLM+MAB (β=60)": 703.4}, "comp14": {"Classic ALNS": 133.2, "Full CP-SAT (hint)": 115.0, "Full CP-SAT (nohint)": 116.2, "Random LNS": 220.8, "Pure MAB": 130.2, "LLM+MAB (β=60)": 388.6}, "comp15": {"Classic ALNS": 162.0, "Full CP-SAT (hint)": 166.4, "Full CP-SAT (nohint)": 182.0, "Random LNS": 363.4, "Pure MAB": 146.8, "LLM+MAB (β=60)": 147.6}, "comp16": {"Classic ALNS": 192.0, "Full CP-SAT (hint)": 222.0, "Full CP-SAT (nohint)": 241.2, "Random LNS": 486.6, "Pure MAB": 165.4, "LLM+MAB (β=60)": 167.6}, "comp17": {"Classic ALNS": 229.8, "Full CP-SAT (hint)": 196.0, "Full CP-SAT (nohint)": 195.6, "Random LNS": 260.8, "Pure MAB": 178.6, "LLM+MAB (β=60)": 173.2}, "comp18": {"Classic ALNS": 111.0, "Full CP-SAT (hint)": 115.4, "Full CP-SAT (nohint)": 101.6, "Random LNS": 113.0, "Pure MAB": 143.8, "LLM+MAB (β=60)": 129.0}, "comp19": {"Classic ALNS": 152.0, "Full CP-SAT (hint)": 170.2, "Full CP-SAT (nohint)": 168.6, "Random LNS": 222.2, "Pure MAB": 417.4, "LLM+MAB (β=60)": 161.6}, "comp20": {"Classic ALNS": 303.6, "Full CP-SAT (hint)": 370.4, "Full CP-SAT (nohint)": 390.2, "Random LNS": 559.2, "Pure MAB": 900.8, "LLM+MAB (β=60)": 252.2}, "comp21": {"Classic ALNS": 270.8, "Full CP-SAT (hint)": 253.0, "Full CP-SAT (nohint)": 253.2, "Random LNS": 271.4, "Pure MAB": 562.6, "LLM+MAB (β=60)": 221.4}}, "local_overall": {"Classic ALNS": 211.65, "Full CP-SAT (hint)": 229.18, "Full CP-SAT (nohint)": 244.75, "Random LNS": 225.21999999999997, "Pure MAB": 273.28000000000003, "LLM+MAB (β=60)": 189.6}, "local_median": {"Classic ALNS": 180.9, "Full CP-SAT (hint)": 171.3, "Full CP-SAT (nohint)": 178.7, "Random LNS": 138.7, "Pure MAB": 178.1, "LLM+MAB (β=60)": 152.0}, "local_instance_means": {"comp01": {"Classic ALNS": 7.6, "Full CP-SAT (hint)": 5.2, "Full CP-SAT (nohint)": 5.4, "Random LNS": 6.0, "Pure MAB": 7.0, "LLM+MAB (β=60)": 10.4}, "comp02": {"Classic ALNS": 174.4, "Full CP-SAT (hint)": 172.4, "Full CP-SAT (nohint)": 163.0, "Random LNS": 137.6, "Pure MAB": 126.0, "LLM+MAB (β=60)": 154.6}, "comp03": {"Classic ALNS": 164.8, "Full CP-SAT (hint)": 145.4, "Full CP-SAT (nohint)": 175.4, "Random LNS": 132.4, "Pure MAB": 144.8, "LLM+MAB (β=60)": 149.2}, "comp04": {"Classic ALNS": 110.0, "Full CP-SAT (hint)": 70.2, "Full CP-SAT (nohint)": 68.4, "Random LNS": 113.6, "Pure MAB": 275.6, "LLM+MAB (β=60)": 81.4}, "comp05": {"Classic ALNS": 508.6, "Full CP-SAT (hint)": 775.8, "Full CP-SAT (nohint)": 803.4, "Random LNS": 456.8, "Pure MAB": 718.4, "LLM+MAB (β=60)": 588.2}, "comp06": {"Classic ALNS": 235.4, "Full CP-SAT (hint)": 201.8, "Full CP-SAT (nohint)": 221.6, "Random LNS": 158.6, "Pure MAB": 171.0, "LLM+MAB (β=60)": 172.8}, "comp07": {"Classic ALNS": 261.8, "Full CP-SAT (hint)": 427.8, "Full CP-SAT (nohint)": 424.0, "Random LNS": 245.8, "Pure MAB": 228.8, "LLM+MAB (β=60)": 205.8}, "comp08": {"Classic ALNS": 130.2, "Full CP-SAT (hint)": 87.4, "Full CP-SAT (nohint)": 82.4, "Random LNS": 97.6, "Pure MAB": 118.0, "LLM+MAB (β=60)": 119.2}, "comp09": {"Classic ALNS": 187.4, "Full CP-SAT (hint)": 155.6, "Full CP-SAT (nohint)": 151.6, "Random LNS": 175.0, "Pure MAB": 185.2, "LLM+MAB (β=60)": 176.6}, "comp10": {"Classic ALNS": 204.8, "Full CP-SAT (hint)": 196.8, "Full CP-SAT (nohint)": 201.8, "Random LNS": 117.2, "Pure MAB": 589.4, "LLM+MAB (β=60)": 128.4}, "comp12": {"Classic ALNS": 535.0, "Full CP-SAT (hint)": 628.6, "Full CP-SAT (nohint)": 821.6, "Random LNS": 472.0, "Pure MAB": 467.6, "LLM+MAB (β=60)": 548.6}, "comp13": {"Classic ALNS": 158.6, "Full CP-SAT (hint)": 108.2, "Full CP-SAT (nohint)": 127.8, "Random LNS": 133.8, "Pure MAB": 131.6, "LLM+MAB (β=60)": 140.8}, "comp14": {"Classic ALNS": 133.2, "Full CP-SAT (hint)": 115.0, "Full CP-SAT (nohint)": 116.2, "Random LNS": 112.2, "Pure MAB": 116.0, "LLM+MAB (β=60)": 124.0}, "comp15": {"Classic ALNS": 162.0, "Full CP-SAT (hint)": 166.4, "Full CP-SAT (nohint)": 182.0, "Random LNS": 139.8, "Pure MAB": 191.4, "LLM+MAB (β=60)": 149.4}, "comp16": {"Classic ALNS": 192.0, "Full CP-SAT (hint)": 222.0, "Full CP-SAT (nohint)": 241.2, "Random LNS": 136.0, "Pure MAB": 566.2, "LLM+MAB (β=60)": 141.6}, "comp17": {"Classic ALNS": 229.8, "Full CP-SAT (hint)": 196.0, "Full CP-SAT (nohint)": 195.6, "Random LNS": 172.4, "Pure MAB": 170.4, "LLM+MAB (β=60)": 177.6}, "comp18": {"Classic ALNS": 111.0, "Full CP-SAT (hint)": 115.4, "Full CP-SAT (nohint)": 101.6, "Random LNS": 111.4, "Pure MAB": 111.4, "LLM+MAB (β=60)": 122.6}, "comp19": {"Classic ALNS": 152.0, "Full CP-SAT (hint)": 170.2, "Full CP-SAT (nohint)": 168.6, "Random LNS": 140.0, "Pure MAB": 150.2, "LLM+MAB (β=60)": 158.0}, "comp20": {"Classic ALNS": 303.6, "Full CP-SAT (hint)": 370.4, "Full CP-SAT (nohint)": 390.2, "Random LNS": 673.0, "Pure MAB": 551.6, "LLM+MAB (β=60)": 214.2}, "comp21": {"Classic ALNS": 270.8, "Full CP-SAT (hint)": 253.0, "Full CP-SAT (nohint)": 253.2, "Random LNS": 773.2, "Pure MAB": 445.0, "LLM+MAB (β=60)": 228.6}}, "errors": []};
+const METHODS = [["classic_alns", "Classic ALNS", "经典 ALNS 复现（Kiefer et al. 2017）"], ["cpsat_hint", "Full CP-SAT (hint)", "完整 CP-SAT 模型 + 构造启发式初始解"], ["cpsat_nohint", "Full CP-SAT (nohint)", "完整 CP-SAT 模型冷启动"], ["random_lns", "Random LNS", "随机邻域选择 + CP-SAT 修复"], ["pure_mab", "Pure MAB", "UCB1 在线选臂 + CP-SAT 修复（Pure MAB UCB1）"], ["llm_mab", "LLM+MAB (β=60)", "LLM 先验强注入 UCB1 + CP-SAT 修复"]];
+const $ = id => document.getElementById(id);
+$('gen').textContent = SUMMARY.generated;
+$('instChips').innerHTML = SUMMARY.instances.map(i => `<a href="instance.html?i=${i}">${i}</a>`).join('');
+
+function renderBlock(meansByLabel, medianByLabel, targetBars, targetTable){
+  const means = METHODS.map(m => ({id:m[0], label:m[1], mean:meansByLabel[m[1]]})).filter(m => m.mean != null);
+  means.sort((a,b) => a.mean - b.mean);
+  const max = Math.max(...means.map(m => m.mean)) || 1;
+  $(targetBars).innerHTML = means.map((m,i) =>
+    `<div class="bar-row"><span class="lbl ${i==0?'best':''}">${i+1}. ${m.label}</span>` +
+    `<span class="bar" style="width:${(m.mean/max*72).toFixed(1)}%"></span>` +
+    `<span class="val">${m.mean.toFixed(2)}</span></div>`).join('');
+  $(targetTable).innerHTML =
+    '<tr><th class="l">方法</th><th>20 实例均值（越低越好）</th><th>实例均值中位</th></tr>' +
+    means.map(m => `<tr><td class="l">${m.label}</td><td>${m.mean.toFixed(2)}</td><td>${medianByLabel && medianByLabel[m.label] != null ? Number(medianByLabel[m.label]).toFixed(2) : '-'}</td></tr>`).join('');
+}
+function renderInstTable(meansMap, target){
+  const rows = SUMMARY.instances.map(inst => {
+    const cells = METHODS.map(m => {
+      const v = meansMap[inst] && meansMap[inst][m[1]];
+      return v == null ? '<td>—</td>' : `<td>${Number(v).toFixed(1)}</td>`;
+    }).join('');
+    return `<tr><td><a href="instance.html?i=${inst}">${inst}</a></td>${cells}</tr>`;
   }).join('');
-  return `<tr><td><a href="instance.html?i=${inst}">${inst}</a></td>${cells}</tr>`;
-}).join('');
-document.getElementById('instTable').innerHTML =
-  '<tr><th>实例</th>' + METHODS.map(m => `<th>${m[1]}</th>`).join('') + '</tr>' + rows;
-})();
+  $(target).innerHTML =
+    '<table><tr><th>实例</th>' + METHODS.map(m => `<th>${m[1]}</th>`).join('') + '</tr>' + rows + '</table>';
+}
+renderBlock(SUMMARY.overall, SUMMARY.median, 'offBars', 'offTable');
+renderBlock(SUMMARY.local_overall, SUMMARY.local_median, 'locBars', 'locTable');
+renderInstTable(SUMMARY.instance_means, 'offInstTable');
+renderInstTable(SUMMARY.local_instance_means, 'locInstTable');
+
+const sig = (SUMMARY.wilcoxon||[]).filter(w => String(w.significant_005).toLowerCase() === 'true');
+$('wilcoxonNote').textContent = sig.length
+  ? '官方口径下 Holm 校正后显著的配对对比（α=0.05）：' + sig.map(w => `${w.group_a} vs ${w.group_b}（p_holm=${Number(w.p_holm).toPrecision(3)}）`).join('；')
+  : '官方口径六方法两两配对 Wilcoxon 经 Holm 校正后无 5% 水平显著差异（详见 unified300_wilcoxon.csv）。';
 </script></body></html>

@@ -5,8 +5,8 @@ ArcCla1 M 1 0
 ArcCla1 H 2 0
 ArcCla2 15 3 1
 ArcCla2 15 3 2
-ArcClaCS VL 2 0
-ArcClaCS VL 3 0
+ArcClaCS O 2 2
+ArcClaCS O 4 0
 ArcCriMed L 1 3
 ArcCriMed L 3 3
 ArcMedCS VL 0 5
@@ -49,7 +49,7 @@ Esteti 10 3 2
 Esteti 10 5 0
 Esteti 10 5 1
 EtrAntIta M 0 0
-EtrAntIta M 0 1
+EtrAntIta H 0 1
 EtrAntIta M 3 5
 FilCla2 15 1 5
 FilCla2 15 4 3
@@ -70,8 +70,8 @@ Glotto VL 4 3
 Glotto VL 4 4
 Glotto VL 4 5
 InfDoc H 0 4
-InfDoc H 4 0
-InfDoc H 4 1
+InfDoc 10 1 0
+InfDoc 10 1 1
 ItaScr 10 4 0
 ItaScr 10 4 1
 LabScr HTM 1 0
@@ -120,8 +120,8 @@ PalLat HTM 2 4
 Paleoa 15 0 4
 Paleoa 15 1 4
 Paleoa 15 2 2
-PapiroCS 10 1 0
-PapiroCS 10 1 1
+PapiroCS 15 1 0
+PapiroCS M 1 1
 ProMedCS 14 0 2
 ProMedCS 14 3 2
 ProMedCS 14 4 2
@@ -135,10 +135,10 @@ Sociol1 H 3 3
 Sociol1 H 4 4
 Sociol1 H 4 5
 StoAntStaItaCS L 1 4
-StoAntStaItaCS M 1 5
-StoArc C1 0 5
+StoAntStaItaCS DTM 1 5
+StoArc C1 0 3
 StoArc C1 1 5
-StoArc C1 3 4
+StoArc C1 3 2
 StoArcCon L 2 1
 StoArcCon L 3 1
 StoArcMed HTM 2 2
@@ -155,8 +155,8 @@ StoBib 10 1 2
 StoBib VL 2 2
 StoColIstMus H 1 1
 StoColIstMus H 2 3
-StoConCS DTM 4 4
-StoConCS DTM 4 5
+StoConCS L 1 1
+StoConCS H 1 2
 StoCriArt L 1 2
 StoCriArt L 1 5
 StoCriCin L 3 4
@@ -198,8 +198,8 @@ StoRes DTM 2 4
 StoRes DTM 2 5
 StoRom 10 2 3
 StoRom L 2 4
-StoRomCS M 2 5
-StoRomCS M 4 1
+StoRomCS HTM 2 5
+StoRomCS HTM 4 1
 StoTecArtCS O 3 3
 StoTecArtCS O 4 1
 StoTecArtM12 VL 0 4

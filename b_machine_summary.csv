@@ -1,0 +1,7 @@
+﻿method,mean_over_20_instances_5_seeds,median_of_20_instance_means,budget_valid_cells
+Classic ALNS,171.99,145.40,100
+Full CP-SAT (hint),229.18,171.30,100
+Full CP-SAT (nohint),244.75,178.70,100
+Random LNS,228.53,138.70,100
+Pure MAB,272.04,178.10,100
+LLM+MAB (β=60),189.60,152.00,100

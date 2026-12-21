@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C 机原跑对照与异常说明 · CB-CTT</title>
+<style>
+body{font:15px "Microsoft YaHei",sans-serif;max-width:1220px;margin:24px auto;padding:0 18px;background:#f5f8fa;color:#18333e;line-height:1.65}
+h1{font-size:24px;margin-bottom:6px}h2{font-size:18px;margin-top:30px;border-left:4px solid #176c83;padding-left:10px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0}
+td,th{border:1px solid #ccd9df;padding:7px 9px;text-align:center;font-size:13px}
+th{background:#e0edef}
+td.l,th.l{text-align:left}
+a{color:#176c83;text-decoration:none}a:hover{text-decoration:underline}
+.note{color:#496773;font-size:13px}
+.box{background:#fff;border:1px solid #ccd9df;border-left:4px solid #d99a2b;padding:12px 16px;margin:14px 0;font-size:14px}
+.bar-row{display:flex;align-items:center;gap:10px;margin:5px 0;font-size:13px}
+.bar-row .lbl{width:180px;text-align:right}
+.bar-row .bar{background:#2a7f8f;height:18px;border-radius:3px;min-width:2px}
+.bar-row .val{width:80px}
+.best{color:#0a7d33;font-weight:bold}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.chips a{background:#fff;border:1px solid #ccd9df;border-radius:15px;padding:4px 12px;font-size:13px}
+.nav{background:#e6f0f3;border-radius:6px;padding:8px 14px;font-size:14px;margin-bottom:16px}
+footer{margin:36px 0 20px;color:#496773;font-size:12px}
+</style></head><body>
+<div class="nav"><b>导航：</b><a href="index.html">总览与对比图（B 机统一环境主表）</a> ｜ <a href="c_compare.html">C 机原跑对照与异常说明</a></div>
+<h1>C 机原跑对照与异常说明</h1>
+<p class="note">本页解释：为什么 C 机原先跑出的部分分数和 B 机统一环境重跑结果差异较大、错在哪里、以及我们最终采用哪一套数据。</p>
+
+<div class="box"><b>术语约定（先看这三句话）</b><br>
+· <b>C 机原跑</b>：队友 C 在她自己电脑上运行得到的那批原始结果。<br>
+· <b>B 机重跑 / B 机统一环境</b>：在同一台电脑（B 机）上、按相同算法冻结配置统一重跑得到的结果（本网站主表口径）。<br>
+· <b>官方验证器</b>：仅指 ITC-2007 官方验证程序 <code>validator.exe</code>，用于核对解的可行性与罚分，不涉及“哪批成绩是官方认定”的说法。</div>
+
+<h2>一、C 机原跑 vs B 机统一环境均值对照（300 秒预算）</h2>
+<table id="cmpTable"></table>
+<p class="note">注：C 机 CP-SAT 在其共享汇总表中只有「Full CP-SAT 历史筛选」参考值 251.18（仅 96 格、非 hint/nohint 分开统计），与 B 机 100 格整批重跑口径不完全相同，因此仅供参考；B 机 hint / nohint 两组均为 100/100 格齐全且经 validator.exe 复核一致。</p>
+
+<h2>二、C 机原跑具体异常在哪（错误点）</h2>
+<div class="box">
+1. <b>CP-SAT 子问题频繁“超时无结论”（UNKNOWN）</b>：三组 LNS 的每一步修复都要调 CP-SAT 解一个小子问题。C 机那批 LLM+MAB 的 CP-SAT 子问题有 <b>379/3770</b> 轮返回 UNKNOWN（B 机重跑只有 4/5453 轮），其中 comp06、comp07 两个实例更是 <b>110/110 轮全部 UNKNOWN</b>；Random LNS 也有 234/2873 轮 UNKNOWN，Pure MAB 有 364/2841 轮 UNKNOWN。子问题频繁解不出来，修复就退回原解，导致搜索空转。<br>
+2. <b>“预算翻倍、成绩反而更差”的反常现象</b>：C 机 LLM+MAB 的 300 秒批均值 388.70，反而差于它自己跑的 60 秒批 353.81；其中 <b>24/100 格跑满 300 秒分数一分没降</b>（0 改进）。B 机同配置重跑 UNKNOWN 接近 0，均值降到 189.60。<br>
+3. <b>纯迭代速度明显偏慢</b>：Classic ALNS 不依赖 LLM，但在相同的约 279.09 秒实际搜索预算内，C 机中位数只跑了 <b>683 轮</b>，B 机能跑 <b>1921.5 轮</b>。这说明 C 机当时的 CPU 执行效率 / 运行环境负载与正常状态不一致，而不是算法本身变慢。
+</div>
+
+<h2>三、为什么能确定是运行环境问题（核验证据）</h2>
+<div class="box">
+1. <b>首轮输入完全相同，结果却不同</b>：抽取 comp06 / comp07 共 10 组首轮迭代做对比，C 机与 B 机的初始解分数、随机种子（repair_seed）、待排课程数 <b>100% 相同</b>——输入完全一样，C 机 10/10 子问题 UNKNOWN，B 机 10/10 正常求出解。<br>
+2. <b>核心代码与参数一致</b>：双方核对过新旧三组 LNS 的核心代码、初始课表与实验核心参数均一致；且队友 C 已独立核验复跑日志与证据包，确认代码、配置和结果文件本身无错误，性能差异来自运行环境。<br>
+3. <b>换机重跑后整体改善</b>：三组 LNS 在 B 机重跑后均大幅优于 C 机原跑均值（见上表），说明 B 机数据更能代表各方法的真实水平。
+</div>
+
+<h2>四、修正方式与口径脚注</h2>
+<div class="box">
+1. <b>统一主表</b>：网站主表全部改用 B 机 300 秒环境结果，每个实例的每一格都能直接查看课表并下载 .sol，且全部经官方验证器 validator.exe 核对罚分一致。<br>
+2. <b>预算合规筛选</b>：按项目脚本原有规则（只有 official_verified 且 budget_valid 的运行才进统计），原先 Random LNS 和 Pure MAB 各有 2 格因进程收尾超过 302 秒宽限被标为不合规，已保持原配置（总预算 300s、搜索预算 285s）低并发重跑替换。当前 B 机三组 LNS 预算合规格数分别为：<span id="bvText"></span>。<br>
+3. <b>Classic ALNS 预算对齐</b>：主表取与 C 机实际纯搜索预算（中位 279.089s）严格对齐的版本，均值为 <span id="alns279"></span>；若给满 300 秒纯搜索预算（不压缩前置检查开销），B 机均值为 <span id="alns300"></span>，结论方向不变。<br>
+4. <b>CP-SAT 的 300 秒口径</b>：CP-SAT 协议给的是求解器内部时间上限 <code>time_limit=300s</code>（8 线程）；求解器跑满 300 秒后还有 Python 建模与收尾时间，进程总耗时中位约 304s（最大约 315.4s）。这符合 CP-SAT 作为整体模型求解器的统一运行条件，与 LNS 按“进程墙钟 302s 宽限”判定 budget_valid 的口径不同，单独说明以免混淆。
+</div>
+
+<footer>数据均来自仓库内留存的运行日志、attempt.json 与官方验证器输出</footer>
+<script>
+const S = {"generated": "2026-12-21 14:52", "instances": ["comp01", "comp02", "comp03", "comp04", "comp05", "comp06", "comp07", "comp08", "comp09", "comp10", "comp12", "comp13", "comp14", "comp15", "comp16", "comp17", "comp18", "comp19", "comp20", "comp21"], "local_overall": {"Classic ALNS": 171.98999999999998, "Full CP-SAT (hint)": 229.18, "Full CP-SAT (nohint)": 244.75, "Random LNS": 228.53000000000003, "Pure MAB": 272.04, "LLM+MAB (β=60)": 189.6}, "local_median": {"Classic ALNS": 145.39999999999998, "Full CP-SAT (hint)": 171.3, "Full CP-SAT (nohint)": 178.7, "Random LNS": 138.7, "Pure MAB": 178.1, "LLM+MAB (β=60)": 152.0}, "local_instance_means": {"comp01": {"Classic ALNS": 7.2, "Full CP-SAT (hint)": 5.2, "Full CP-SAT (nohint)": 5.4, "Random LNS": 6.0, "Pure MAB": 7.0, "LLM+MAB (β=60)": 10.4}, "comp02": {"Classic ALNS": 145.2, "Full CP-SAT (hint)": 172.4, "Full CP-SAT (nohint)": 163.0, "Random LNS": 137.6, "Pure MAB": 126.0, "LLM+MAB (β=60)": 154.6}, "comp03": {"Classic ALNS": 150.2, "Full CP-SAT (hint)": 145.4, "Full CP-SAT (nohint)": 175.4, "Random LNS": 132.4, "Pure MAB": 144.8, "LLM+MAB (β=60)": 149.2}, "comp04": {"Classic ALNS": 87.0, "Full CP-SAT (hint)": 70.2, "Full CP-SAT (nohint)": 68.4, "Random LNS": 113.6, "Pure MAB": 323.6, "LLM+MAB (β=60)": 81.4}, "comp05": {"Classic ALNS": 469.4, "Full CP-SAT (hint)": 775.8, "Full CP-SAT (nohint)": 803.4, "Random LNS": 456.8, "Pure MAB": 718.4, "LLM+MAB (β=60)": 588.2}, "comp06": {"Classic ALNS": 197.2, "Full CP-SAT (hint)": 201.8, "Full CP-SAT (nohint)": 221.6, "Random LNS": 158.6, "Pure MAB": 171.0, "LLM+MAB (β=60)": 172.8}, "comp07": {"Classic ALNS": 175.6, "Full CP-SAT (hint)": 427.8, "Full CP-SAT (nohint)": 424.0, "Random LNS": 245.8, "Pure MAB": 228.8, "LLM+MAB (β=60)": 205.8}, "comp08": {"Classic ALNS": 104.2, "Full CP-SAT (hint)": 87.4, "Full CP-SAT (nohint)": 82.4, "Random LNS": 97.6, "Pure MAB": 118.0, "LLM+MAB (β=60)": 119.2}, "comp09": {"Classic ALNS": 157.4, "Full CP-SAT (hint)": 155.6, "Full CP-SAT (nohint)": 151.6, "Random LNS": 175.0, "Pure MAB": 185.2, "LLM+MAB (β=60)": 176.6}, "comp10": {"Classic ALNS": 112.4, "Full CP-SAT (hint)": 196.8, "Full CP-SAT (nohint)": 201.8, "Random LNS": 117.2, "Pure MAB": 589.4, "LLM+MAB (β=60)": 128.4}, "comp12": {"Classic ALNS": 505.0, "Full CP-SAT (hint)": 628.6, "Full CP-SAT (nohint)": 821.6, "Random LNS": 472.0, "Pure MAB": 467.6, "LLM+MAB (β=60)": 548.6}, "comp13": {"Classic ALNS": 126.8, "Full CP-SAT (hint)": 108.2, "Full CP-SAT (nohint)": 127.8, "Random LNS": 133.8, "Pure MAB": 131.6, "LLM+MAB (β=60)": 140.8}, "comp14": {"Classic ALNS": 116.2, "Full CP-SAT (hint)": 115.0, "Full CP-SAT (nohint)": 116.2, "Random LNS": 112.2, "Pure MAB": 116.0, "LLM+MAB (β=60)": 124.0}, "comp15": {"Classic ALNS": 145.6, "Full CP-SAT (hint)": 166.4, "Full CP-SAT (nohint)": 182.0, "Random LNS": 139.8, "Pure MAB": 191.4, "LLM+MAB (β=60)": 149.4}, "comp16": {"Classic ALNS": 117.4, "Full CP-SAT (hint)": 222.0, "Full CP-SAT (nohint)": 241.2, "Random LNS": 136.0, "Pure MAB": 493.4, "LLM+MAB (β=60)": 141.6}, "comp17": {"Classic ALNS": 195.2, "Full CP-SAT (hint)": 196.0, "Full CP-SAT (nohint)": 195.6, "Random LNS": 172.4, "Pure MAB": 170.4, "LLM+MAB (β=60)": 177.6}, "comp18": {"Classic ALNS": 107.2, "Full CP-SAT (hint)": 115.4, "Full CP-SAT (nohint)": 101.6, "Random LNS": 111.4, "Pure MAB": 111.4, "LLM+MAB (β=60)": 122.6}, "comp19": {"Classic ALNS": 134.2, "Full CP-SAT (hint)": 170.2, "Full CP-SAT (nohint)": 168.6, "Random LNS": 140.0, "Pure MAB": 150.2, "LLM+MAB (β=60)": 158.0}, "comp20": {"Classic ALNS": 193.2, "Full CP-SAT (hint)": 370.4, "Full CP-SAT (nohint)": 390.2, "Random LNS": 739.2, "Pure MAB": 551.6, "LLM+MAB (β=60)": 214.2}, "comp21": {"Classic ALNS": 193.2, "Full CP-SAT (hint)": 253.0, "Full CP-SAT (nohint)": 253.2, "Random LNS": 773.2, "Pure MAB": 445.0, "LLM+MAB (β=60)": 228.6}}, "budget_valid_counts": {"classic_alns": 100, "cpsat_hint": 100, "cpsat_nohint": 100, "random_lns": 100, "pure_mab": 100, "llm_mab": 100}, "alns_full300_mean": 164.51, "errors": []};
+const b = S.local_overall || {};
+const rows = [
+  {label:'Classic ALNS', c:'211.65', b:b['Classic ALNS'], note:'B机按C机实际纯搜索预算279.09s对齐（满300s纯搜索版为 ' + (S.alns_full300_mean ? S.alns_full300_mean.toFixed(2) : '164.51') + '）'},
+  {label:'Random LNS', c:'307.02', b:b['Random LNS'], note:'C机UNKNOWN子问题234/2873轮；B机重跑后预算合规且全部验证通过'},
+  {label:'Pure MAB', c:'378.41', b:b['Pure MAB'], note:'C机UNKNOWN子问题364/2841轮；B机重跑后预算合规且全部验证通过'},
+  {label:'LLM+MAB (β=60)', c:'388.70', b:b['LLM+MAB (β=60)'], note:'C机该批24/100格跑满300秒零改进（其自身60秒批为353.81）；B机UNKNOWN仅4/5453轮'},
+  {label:'Full CP-SAT (hint)', c:'251.18*', b:b['Full CP-SAT (hint)'], note:'B机100/100格FEASIBLE、硬违反0，经validator.exe核对100/100一致'},
+  {label:'Full CP-SAT (nohint)', c:'251.18*', b:b['Full CP-SAT (nohint)'], note:'*C机251.18为96格历史筛选合并参考值；B机冷启动100/100格验证一致'},
+];
+document.getElementById('cmpTable').innerHTML =
+  '<tr><th class="l">方法</th><th>C 机原跑均值</th><th>B 机统一环境均值（本站主表）</th><th>差值（B − C）</th><th class="l">简要说明</th></tr>' +
+  rows.map(r => {
+    const diff = (r.b != null && !r.c.includes('*')) ? (r.b - parseFloat(r.c)).toFixed(2) : '—';
+    return `<tr><td class="l">${r.label}</td><td>${r.c}</td><td><b>${r.b != null ? r.b.toFixed(2) : '—'}</b></td><td>${diff}</td><td class="l">${r.note}</td></tr>`;
+  }).join('');
+document.getElementById('bvText').textContent =
+  `Random LNS ${S.budget_valid_counts['random_lns']}/100、Pure MAB ${S.budget_valid_counts['pure_mab']}/100、LLM+MAB ${S.budget_valid_counts['llm_mab']}/100`;
+document.getElementById('alns279').textContent = b['Classic ALNS'] ? b['Classic ALNS'].toFixed(2) : '—';
+document.getElementById('alns300').textContent = S.alns_full300_mean ? S.alns_full300_mean.toFixed(2) : '—';
+</script></body></html>

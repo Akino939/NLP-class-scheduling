@@ -1,7 +1,0 @@
-﻿method,mean_over_20_instances,median_over_20_instances,cells
-Classic ALNS,211.65,187.4,100
-Random LNS,307.02,286.0,100
-Pure MAB,378.41,371.2,100
-LLM+MAB (β=60),388.70,252.2,100
-Full CP-SAT (hint),229.18,172.4,100
-Full CP-SAT (nohint),244.75,182.0,100
